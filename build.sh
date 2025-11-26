@@ -50,12 +50,23 @@ fi
 
 # Build Demo
 echo ""
-echo "[4/4] Building demonstration program..."
+echo "[4/5] Building demonstration program..."
 $CXX $CXXFLAGS examples/demo.cpp -o build/demo
 if [ $? -eq 0 ]; then
     echo "✓ Demo program compiled successfully"
 else
     echo "✗ Failed to compile demo program"
+    exit 1
+fi
+
+# Build Stream Demo
+echo ""
+echo "[5/5] Building stream processing demo..."
+$CXX $CXXFLAGS examples/stream_demo.cpp -o build/stream_demo
+if [ $? -eq 0 ]; then
+    echo "✓ Stream demo compiled successfully"
+else
+    echo "✗ Failed to compile stream demo"
     exit 1
 fi
 
@@ -69,10 +80,12 @@ echo "  - build/test_functional    (FunctionalList unit tests)"
 echo "  - build/test_all          (Original data structure tests)"
 echo "  - build/grade_analyzer    (Grade Analyzer application)"
 echo "  - build/demo              (Comprehensive demonstrations)"
+echo "  - build/stream_demo       (Stream & network processing)"
 echo ""
 echo "To run:"
 echo "  ./build/test_functional"
 echo "  ./build/test_all"
 echo "  ./build/grade_analyzer data/students.csv"
 echo "  ./build/demo"
+echo "  ./build/stream_demo"
 echo ""
