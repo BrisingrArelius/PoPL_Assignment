@@ -1,393 +1,165 @@
 # CS F301 Assignment 2: Functional-OO Programming
 
-**Course:** CS F301 - Principles of Programming Languages  
-**Assignment:** Functional-Object-Oriented Programming  
-**Date:** November 2025
+**Extends existing IList data structures with functional programming capabilities using C++17 lambdas and higher-order functions.**
 
----
+## Build & Test
 
-## Overview
-
-This project extends existing data structures (IList, LinkedList, VectorList, Stack, Queue, Deque, PriQueue) with **functional programming capabilities** using C++17 lambdas and higher-order functions.
-
-### Key Features
-
-- ✅ **Functional Operations**: map, filter, reduce, forEach, sort with custom comparators
-- ✅ **Aggregation Methods**: reduce, count, sum, **countInversions**
-- ✅ **Stream Support**: File streams, stdin (network streams), CSV parsing
-- ✅ **Practical Applications**: Grade Analyzer, Stream Processing
-- ✅ **Method Chaining**: Fluent API for composing operations
-- ✅ **Type Safety**: Template-based generic programming
-
----
-
-## Quick Start
-
-### Build Everything (Single Command)
 ```bash
-chmod +x build.sh
-./build.sh
+./build.sh                  # Single command - builds all 6 executables
+./build/test_functional     # 16 tests - all pass ✓
+./build/test_all            # Original data structure tests
 ```
-
-### Run Tests
-```bash
-./build/test_functional    # 16 functional operation tests
-./build/test_all          # Original data structure tests
-```
-
-### Run Applications
-```bash
-./build/demo                             # Comprehensive demonstrations
-./build/stream_demo                      # Stream & network processing
-./build/grade_analyzer data/students.csv # Grade analysis
-```
-
----
-
-## Architecture
-
-### Design Principle: Composition over Modification
-
-```
-┌─────────────────────────────────────────┐
-│   Application Layer                     │
-│   - Grade Analyzer                      │
-│   - Stream Processing                   │
-└─────────────────────────────────────────┘
-                  ↓
-┌─────────────────────────────────────────┐
-│   Functional API (FunctionalList<T>)    │
-│   - map, filter, reduce                 │
-│   - sort with custom comparators        │
-│   - countInversions, aggregations       │
-└─────────────────────────────────────────┘
-                  ↓
-┌─────────────────────────────────────────┐
-│   Stream I/O (StreamReader)             │
-│   - File streams, stdin, CSV parsing    │
-└─────────────────────────────────────────┘
-                  ↓
-┌─────────────────────────────────────────┐
-│   Data Structures (Unchanged)           │
-│   - IList, LinkedList, VectorList       │
-└─────────────────────────────────────────┘
-```
-
-**Key Design Decision:** FunctionalList *wraps* IList without modifying existing code (Open-Closed Principle).
-
----
-
----
-
-## FunctionalList<T> API Reference
-
-### Transformation Operations
-
-| Operation | Signature | Description |
-|-----------|-----------|-------------|
-| `map<R>()` | `map<R>(function<R(const T&)>)` | Transform elements from T to R |
-| `filter()` | `filter(function<bool(const T&)>)` | Select elements matching predicate |
-| `reduce<R>()` | `reduce<R>(R init, F fn)` | Aggregate to single value |
-
-### Sorting and Queries
-
-| Operation | Signature | Description |
-|-----------|-----------|-------------|
-| `sort()` | `sort(function<bool(const T&, const T&)>)` | Sort with custom comparator |
-| `find()` | `find(function<bool(const T&)>)` | Find first matching element |
-| `count()` | `count(function<bool(const T&)>)` | Count matching elements |
-| `any()` | `any(function<bool(const T&)>)` | Check if any match |
-| `all()` | `all(function<bool(const T&)>)` | Check if all match |
-
-### Aggregation Methods
-
-| Operation | Signature | Description |
-|-----------|-----------|-------------|
-| `countInversions()` | `int countInversions()` | Count pairs (i,j) where i<j but arr[i]>arr[j] |
-| `sum()` | `T sum()` | Sum all elements |
-| `forEach()` | `forEach(function<void(const T&)>)` | Apply side-effect to each |
-
-### Utility Operations
-
-| Operation | Description |
-|-----------|-------------|
-| `take(n)` | Get first n elements |
-| `skip(n)` | Skip first n elements |
-| `reverse()` | Reverse order |
-| `distinct()` | Remove duplicates |
-
----
-
-## Example Usage
-
-### Basic Functional Operations
-```cpp
-using namespace std;
-
-FunctionalList<int> nums = FunctionalList<int>::from({1, 2, 3, 4, 5});
-
-// Map: double all numbers
-auto doubled = nums.map<int>([](const int& x) { return x * 2; });
-
-// Filter: get even numbers
-auto evens = nums.filter([](const int& x) { return x % 2 == 0; });
-
-// Reduce: sum all
-int sum = nums.reduce(0, [](int acc, const int& x) { return acc + x; });
-```
-
-### Method Chaining
-```cpp
-auto result = nums
-    .filter([](const int& x) { return x > 0; })
-    .map<int>([](const int& x) { return x * x; })
-    .filter([](const int& x) { return x < 100; });
-```
-
-### Custom Sorting
-```cpp
-// Descending order
-nums.sort([](const int& a, const int& b) { return a > b; });
-
-// Sort students by average
-students.sort([](const Student& a, const Student& b) { 
-    return a.average > b.average; 
-});
-```
-
-### Counting Inversions
-```cpp
-FunctionalList<int> arr = FunctionalList<int>::from({3, 1, 4, 1, 5, 9, 2, 6});
-int inversions = arr.countInversions();  // Returns 8
-// Inversion = pair (i,j) where i<j but arr[i]>arr[j]
-```
-
-### Stream Processing
-```cpp
-// Read from file
-auto lines = StreamReader::readLinesFromFile("data.txt");
-
-// Read from stdin (network stream, pipe)
-auto input = StreamReader::readLinesFromStdin();
-
-// Read CSV
-auto rows = StreamReader::readCSV("data.csv");
-
-// Read numbers
-auto numbers = StreamReader::readNumbersFromFile<int>("numbers.txt");
-```
-
----
 
 ## Applications
 
-### 1. Grade Analyzer
-**File:** `examples/grade_analyzer.cpp`
+### Keyword Frequency Analyzer ⭐ (ASSIGNMENT SPEC EXAMPLE)
+```bash
+# Command-line mode (quick analysis)
+./build/keyword_analyzer data/keywords.txt data/textfiles
 
-Features:
-- CSV file parsing for student records
-- Automatic grade computation (A-F)
-- Statistical analysis (average, min, max, distribution)
-- Multiple sorting options (by average, by name)
-- Filtering (passing students, by grade, by threshold)
-- Interactive menu with 9 options
-
-**Functional operations used:**
-- `filter()` - select passing students, filter by grade
-- `sort()` - sort by average or name with custom comparators
-- `reduce()` - compute class statistics
-- `count()` - grade distribution
-- `forEach()` - display and output
-
-### 2. Stream Processing Demo
-**File:** `examples/stream_demo.cpp`
-
-Demonstrates:
-- File stream reading
-- Network stream simulation
-- CSV parsing
-- Number stream processing
-- Inversion counting
-- Functional transformations on streams
-
----
-
-## Design Decisions
-
-### 1. Composition Pattern
-**Decision:** FunctionalList wraps IList, doesn't modify it
-
-**Rationale:**
-- ✅ Preserves existing, tested code
-- ✅ Follows Open-Closed Principle
-- ✅ Easy to test independently
-- ✅ No breaking changes
-
-### 2. Lambda Parameters
-**Decision:** Use `function<>` types for lambda parameters
-
-**Rationale:**
-- ✅ Standard library type
-- ✅ Clear function signature
-- ✅ Works with all callables
-- ✅ Better error messages
-
-### 3. In-Place Sort
-**Decision:** `sort()` modifies list instead of returning copy
-
-**Rationale:**
-- ✅ Memory efficient (O(1) space vs O(n))
-- ✅ Matches std::sort behavior
-- ✅ Performance: no copying overhead
-
-### 4. Count Inversions - O(n²) Algorithm
-**Decision:** Simple nested loop for inversions
-
-**Rationale:**
-- ✅ Clear, readable implementation
-- ✅ Sufficient for educational purposes
-- ✅ Easy to verify correctness
-- Note: O(n log n) merge-sort variant exists for production
-
----
-
-## Testing
-
-### Test Suite
-**File:** `tests/test_functional.cpp`
-
-**Coverage:** 16 comprehensive tests
-- ✅ map with type transformation
-- ✅ filter with predicates  
-- ✅ reduce (sum, product)
-- ✅ sort (ascending, descending, custom)
-- ✅ Method chaining
-- ✅ count, find, any, all
-- ✅ take, skip, reverse, distinct
-- ✅ String operations
-- ✅ Custom struct operations
-
-**Result:** All tests pass ✓
-
----
-
-## File Structure
-
-```
-Assignment2/
-├── src/
-│   ├── FunctionalList.hpp     ⭐ Functional API
-│   ├── StreamReader.hpp       ⭐ Stream I/O
-│   ├── IList.hpp              (unchanged)
-│   ├── LinkedList.hpp         (unchanged)
-│   ├── VectorList.hpp         (unchanged)
-│   └── Stack.hpp, Queue.hpp... (unchanged)
-│
-├── examples/
-│   ├── grade_analyzer.cpp     ⭐ Grade analysis app
-│   ├── demo.cpp               ⭐ Comprehensive demos
-│   └── stream_demo.cpp        ⭐ Stream processing
-│
-├── tests/
-│   ├── test_functional.cpp    ⭐ Functional tests
-│   └── test_all.cpp           (unchanged)
-│
-├── data/
-│   └── students.csv           Sample data
-│
-├── build.sh                   ⭐ Build script
-├── README.md                  This file
-└── DELIVERABLES.md            Development documentation
+# Interactive mode (menu-driven)
+./build/keyword_analyzer   # Choose option 9 for full demo with sample data
 ```
 
----
+**What it does:** Implements THE example from assignment spec - scans directory of text files, counts keyword occurrences across all files, outputs sorted by frequency (descending order).
 
-## Requirements Fulfilled
+**Functional ops used:** 
+- `map()` - Transform keywords → KeywordCount objects
+- `reduce()` - Aggregate counts across all files
+- `filter()` - Select matching words in files
+- `sort()` - Order by frequency (descending)
+- `forEach()` - Display results
 
-| Requirement | Implementation | File |
-|-------------|----------------|------|
-| Functional operations | map, filter, reduce | FunctionalList.hpp |
-| Custom comparators | sort() with lambdas | FunctionalList.hpp |
-| File reading | StreamReader | StreamReader.hpp |
-| Network streams | stdin, simulation | StreamReader.hpp |
-| Aggregations | reduce, count, sum, countInversions | FunctionalList.hpp |
-| Mapping transformations | map<R>() | FunctionalList.hpp |
-| Practical application | Grade Analyzer | grade_analyzer.cpp |
-| Stream processing | Stream demo | stream_demo.cpp |
+### Grade Analyzer
+```bash
+./build/grade_analyzer data/students.csv
+# Or run without file for auto-generated sample data
+./build/grade_analyzer
+```
 
----
+**Features:** CSV parsing, statistics (avg/min/max), grade distribution, multiple sorting modes, filtering by criteria
 
-## Performance Notes
+**Functional ops used:** 
+- `filter()` - Select passing students, filter by grade
+- `sort()` - Sort by average or name with custom comparators
+- `reduce()` - Compute class statistics
+- `count()` - Grade distribution
+- `forEach()` - Display and output
 
-### Time Complexity
-- `map()`, `filter()`, `forEach()`: O(n)
-- `reduce()`, `count()`, `sum()`: O(n)
-- `sort()`: O(n log n) average (quicksort)
-- `countInversions()`: O(n²)
-- `find()`: O(n) worst, early termination
-- `distinct()`: O(n²) (naive implementation)
+### Demos
+```bash
+./build/demo            # Demonstrates all 14 functional operations
+./build/stream_demo     # File/network/CSV stream processing
+```
 
-### Space Complexity
-- Most operations: O(n) for new list
-- `sort()`: O(log n) recursion stack
-- `reduce()`: O(1)
+## FunctionalList<T> API (14 Operations)
 
----
+**Transformations:**
+- `map<R>(fn)` - Transform T→R with type change support
+- `filter(pred)` - Select elements matching predicate
+- `reduce<R>(init, fn)` - Aggregate to single value (any type)
 
-## What is Functional-OO?
+**Queries:**
+- `sort(comp)` - Sort with custom comparator (in-place)
+- `find(pred)` - Find first matching element
+- `count(pred)` - Count elements matching predicate
+- `any(pred)` - Check if any element matches
+- `all(pred)` - Check if all elements match
 
-**Functional Programming:**
-- Focus on WHAT to compute (declarative)
-- Use higher-order functions (functions as parameters)
-- Prefer immutability (return new data)
-- Lambdas specify transformations
+**Aggregations:**
+- `countInversions()` - Count pairs (i,j) where i<j but arr[i]>arr[j]
+- `sum()` - Sum all elements
 
-**Object-Oriented Programming:**
-- Encapsulation (data + methods)
-- Interfaces and abstraction (IList)
-- Composition and inheritance
-- Implementation details hidden
+**Utilities:**
+- `take(n)`, `skip(n)` - Slicing operations
+- `reverse()` - Reverse order
+- `distinct()` - Remove duplicates
+- `forEach(fn)` - Apply side-effects
 
-**Functional-OO Combination:**
-- **OO structure** for data organization (classes, interfaces)
-- **Functional operations** for data transformation (map, filter, reduce)
-- **Lambdas** let users specify WHAT
-- **Library** handles HOW (iteration, memory management)
+## WHAT vs HOW
 
-### Example:
+**Assignment: "FOCUS ON THE WHAT"**
+
 ```cpp
-// User specifies WHAT (lambda):
-students.filter([](const Student& s) { return s.average >= 60; })
+// User specifies WHAT (declarative)
+students
+    .filter([](auto& s) { return s.average >= 60; })  // WHAT to select
+    .sort([](auto& a, auto& b) { return a.avg > b.avg; })  // WHAT order
+    .take(10);  // WHAT quantity
 
-// Library handles HOW:
-// - Iterate through IList
-// - Evaluate predicate
-// - Collect results
-// - Memory management
+// Library handles HOW (hidden)
+// - Iteration, allocation, sorting algorithm
 ```
 
----
+**No loops in user code** - only lambdas.
 
-## Future Enhancements
+## Architecture
 
-Potential additions:
-- `flatMap()` - map and flatten nested lists
-- `groupBy()` - group elements by key
-- `zip()` - combine two lists
-- `partition()` - split by predicate
-- Lazy evaluation with iterators
-- Parallel processing variants
-- O(n log n) merge-sort based inversion counting
+**Design Pattern: Composition over Inheritance**
 
----
+```
+FunctionalList<T> (NEW - functional wrapper, 460 lines)
+    ↓ wraps via unique_ptr
+IList<T> (unchanged from previous assignment)
+    ↓ implemented by
+LinkedList<T>, VectorList<T> (unchanged)
+```
 
-## References
+**Rationale:** Extend without modifying existing code (Open-Closed Principle), preserves all previous tests, easy to test independently.
 
-- C++17 Standard: Lambda expressions, templates
-- Design Patterns: Wrapper, Strategy, Fluent Interface
-- Functional Programming Principles
-- Assignment Specification: Prof. Ramprasad S Joshi
+## Project Structure
 
----
+```
+src/
+  FunctionalList.hpp      ⭐ 14 functional operations
+  StreamReader.hpp        ⭐ File/network/CSV stream support
+  IList.hpp               (unchanged - abstract interface)
+  LinkedList.hpp          (unchanged)
+  VectorList.hpp          (unchanged)
+  
+examples/
+  keyword_analyzer.cpp    ⭐ Assignment spec example (540 lines)
+  grade_analyzer.cpp      Student grade analysis (550 lines)
+  demo.cpp                All operations demo (400 lines)
+  stream_demo.cpp         Stream processing (250 lines)
+  
+tests/
+  test_functional.cpp     ⭐ 16 comprehensive tests
+  test_all.cpp            Original tests (unchanged)
 
-**End of Documentation**
+data/
+  students.csv            Sample student data
+  keywords.txt            Sample keywords (auto-generated)
+  textfiles/              Sample text files (auto-generated)
+```
+
+## Assignment Requirements ✅
+
+| Requirement | Implementation | Evidence |
+|-------------|----------------|----------|
+| High-level interface (menu/CLI/API) | ✅ All 3 modes | Interactive menus in both analyzers, CLI args, library API |
+| Use previous list structures | ✅ Wrapped with composition | IList/LinkedList/VectorList unchanged |
+| File/network stream reading | ✅ StreamReader.hpp | readLinesFromFile, readLinesFromStdin, readCSV |
+| Aggregation methods (inversions) | ✅ 14 operations | countInversions(), reduce(), sum(), count() |
+| Mapping transformations | ✅ map<R>() | Type-changing transformations T→R |
+| Focus on WHAT not HOW | ✅ Pure functional style | No loops in user code, only lambdas |
+| Example: keyword frequency | ✅ Exact spec match | keyword_analyzer.cpp implements spec example |
+| Single command build | ✅ ./build.sh | Builds all 6 executables |
+| GenAI usage documented | ✅ 5 sessions | In DELIVERABLES.md with prompts/responses |
+
+## Example: Method Chaining
+
+```cpp
+// Complex query in one readable pipeline
+auto topPassingStudents = students
+    .filter([](const Student& s) { return s.isPassing(); })
+    .sort([](const Student& a, const Student& b) { 
+        return a.average > b.average; 
+    })
+    .take(10)
+    .forEach([](const Student& s) { 
+        cout << s.name << ": " << s.average << endl; 
+    });
+```
+
+**See DELIVERABLES.md for complete development timeline and GenAI documentation.**

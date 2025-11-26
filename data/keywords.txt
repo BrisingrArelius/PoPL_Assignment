@@ -1,0 +1,1 @@
+functional programming lambda map filter reduce object oriented procedural C++ Java Python paradigm compute function immutable

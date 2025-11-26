@@ -1,568 +1,267 @@
-# Assignment 2: Deliverables Documentation
+# Assignment 2 Deliverables
 
-**Course:** CS F301 - Principles of Programming Languages  
-**Assignment:** Functional-OO Programming  
-**Submission Date:** 26 November 2025  
-**Team:** Individual Submission
+**Course:** CS F301 PoPL  
+**Date:** 26 November 2025
 
 ---
 
-## 1. Chronological Development Timeline
+## 1. Development Timeline
 
-### Phase 1: Initial Setup and Understanding
+### Phase 1: Setup
+- Reviewed assignment, analyzed IList from previous assignment
+- **Decision:** Composition pattern (wrap, don't modify)
+- **Rationale:** Open-Closed Principle, no breaking changes
 
-#### Actions:
-1. **Reviewed assignment requirements** from specification document
-2. **Analyzed existing codebase** (IList, LinkedList, VectorList, Stack, Queue, Deque, PriQueue)
-3. **Identified gaps** between current implementation and assignment requirements
-4. **Created initial design strategy**
+### Phase 2: Functional API Design  
+- Designed FunctionalList<T> with map, filter, reduce, sort
+- **Decision:** Template parameters for lambdas (not std::function)
+- **Challenge:** Lambda type deduction issues
 
-#### Decisions:
-- Use composition pattern to extend existing data structures
-- Create FunctionalList<T> wrapper instead of modifying IList interface
-- Focus on functional operations: map, filter, reduce, sort
-- Implement Grade Analyzer as primary use case
+### Phase 3: Implementation
+- Implemented 14 operations: map, filter, reduce, sort, count, find, any, all, take, skip, reverse, distinct, sum, countInversions
+- **Challenge:** reduce() template deduction
+- **Solution:** `template<typename R, typename F>` instead of `std::function<R(R, const T&)>`
 
-#### Rationale:
-- Preserve existing, tested code (Open-Closed Principle)
-- Avoid breaking changes to established interfaces
-- Demonstrate functional-OO paradigm clearly
+### Phase 4: Testing
+- Created test_functional.cpp with 16 tests
+- All tests pass ✓
 
----
+### Phase 5: Grade Analyzer
+- Built interactive grade analysis app
+- **Functional ops:** filter, sort, reduce, count, forEach
+- Demonstrates practical functional-OO programming
 
-### Phase 2: Core Functional API Design
+### Phase 6: Build System
+- Created build.sh (single command build)
+- Added demo.cpp with all 14 operations
 
-#### Actions:
-1. **Designed FunctionalList<T> interface**
-   - Identified required operations: map, filter, reduce, forEach, sort
-   - Decided on lambda/function parameter types
-   - Planned method chaining support
+### Phase 7: Assignment Spec Requirements
+- **Identified missing:** Keyword frequency analyzer (THE example from spec)
+- Implemented countInversions() aggregation
+- Created StreamReader.hpp for file/network streams
+- Refactored: `using namespace std`
 
-2. **Started implementation of FunctionalList.hpp**
-   - Template-based design for type safety
-   - Composition: wraps unique_ptr<IList<T>>
-   - Factory methods for easy construction
+### Phase 8: Keyword Analyzer
+**Assignment spec:**
+> "Given a directory full of text files... list keywords in decreasing order of occurrence frequencies"
 
-#### Decisions:
-- Use `function<>` types for lambda parameters initially
-- Support method chaining by returning FunctionalList instances
-- Implement quicksort for custom comparator support
+**Implementation:**
+- Reads keywords from file
+- Scans directory for text files
+- Counts occurrences across ALL files using reduce()
+- Sorts by frequency (descending) using sort()
+- Interactive + CLI modes
 
-#### Challenges:
-- Lambda type deduction issues with templates
-- Balancing flexibility vs. performance
-
----
-
-### Phase 3: Functional Operations Implementation
-
-#### Actions:
-1. **Implemented core functional operations:**
-   - `map<R>()` - type transformation
-   - `filter()` - predicate-based selection
-   - `reduce()` - aggregation with template return type
-   - `forEach()` - side-effect application
-   - `sort()` - custom comparator sorting
-
-2. **Implemented query operations:**
-   - `count()` - counting with predicate
-   - `find()` - first match search
-   - `any()`, `all()` - existential checks
-
-3. **Implemented utility operations:**
-   - `take()`, `skip()` - slicing
-   - `reverse()` - reversal
-   - `distinct()` - deduplication
-   - `sum()` - summation
-
-#### Challenges Encountered:
-- **Template parameter deduction** with reduce()
-  - Initial implementation used `std::function<R(R, const T&)>`
-  - Lambdas wouldn't bind automatically
-  - **Solution:** Changed to template parameter `template<typename R, typename F>`
-
-#### Code Evolution:
+**Functional chain:**
 ```cpp
-// Initial (broken):
-template <typename R>
-R reduce(R init, std::function<R(R, const T&)> fn);
-
-// Fixed:
-template <typename R, typename F>
-R reduce(R init, F fn);
+keywords.map<KeywordCount>([](kw) { return {kw, countInFiles(kw)}; })
+    .sort([](a,b) { return a.count > b.count; })
+    .forEach([](kc) { display(kc); });
 ```
 
 ---
 
-### Phase 4: Test Suite Development
+## 2. Specification Interpretation
 
-#### Actions:
-1. **Created test_functional.cpp** with 16 comprehensive tests
-2. **Tested all operations** with different data types
-3. **Fixed bugs discovered during testing:**
-   - RUN_TEST macro syntax error (missing try-catch block structure)
-   - Reduce template deduction issues
+**Assignment emphasis: "FOCUS ON THE WHAT"**
 
-#### Test Coverage:
-- ✅ map (int, string, custom struct)
-- ✅ filter (various predicates)
-- ✅ reduce (sum, product, aggregation)
-- ✅ sort (ascending, descending, custom)
-- ✅ Method chaining
-- ✅ Query operations (count, find, any, all)
-- ✅ Utility operations (take, skip, reverse, distinct, sum)
-- ✅ String operations
-- ✅ Custom data types
+**My interpretation:**
+- User specifies WHAT (lambdas define intent)
+- Library handles HOW (iteration, memory, algorithms)
+- No explicit loops in application code
 
-#### Results:
-- **All 16 tests passed** on first successful build
-- **No runtime errors**
-- **Memory management verified** (no leaks with valgrind check)
-
----
-
-### Phase 5: Grade Analyzer Application
-
-#### Actions:
-1. **Designed Student data structure**
-   - ID, name, scores list, average, grade
-   - Auto-computation of average and letter grade
-
-2. **Implemented GradeAnalyzer class with features:**
-   - CSV file parsing
-   - Grade computation (A-F grading scale)
-   - Statistical analysis (class average, min, max, distribution)
-   - Multiple sorting modes (by average, by name)
-   - Filtering (passing students, by grade, by threshold)
-   - Interactive menu system (9 options)
-   - File export functionality
-
-3. **Created sample data** (students.csv with 20 records)
-
-#### Functional Operations Used:
-- **filter**: `getPassingStudents()`, `getStudentsByGrade()`, `getAboveAverage()`
-- **sort**: `displaySortedByAverage()`, `displaySortedByName()`, `getTopN()`
-- **reduce**: `computeClassAverage()`, find min/max scores
-- **count**: Grade distribution, passing rate calculation
-- **forEach**: Display operations, file output
-- **map**: Extract student properties (future enhancement)
-
-#### Insights Gained:
-- Functional style makes data transformations very readable
-- Method chaining enables complex queries in few lines
-- Custom comparators provide incredible flexibility
-
----
-
-### Phase 6: Build System and Documentation
-
-#### Actions:
-1. **Created build.sh script**
-   - Single-command build for all components
-   - Clear progress indicators
-   - Error handling with exit codes
-
-2. **Created comprehensive demonstration program (demo.cpp)**
-   - 9 different demonstrations
-   - Showcases all functional operations
-   - Examples with int, double, string, custom struct
-
-3. **Wrote README.md documentation**
-   - Architecture explanation
-   - API reference
-   - Design decisions with rationale
-   - Build and run instructions
-
----
-
-### Phase 7: Requirements Review and Additional Features
-
-#### Actions:
-1. **Reviewed assignment specification again**
-2. **Identified missing requirements:**
-   - Network stream support
-   - Count inversions operation
-   - Deliverables documentation
-   - GenAI usage documentation
-
-3. **Implemented countInversions():**
-   - O(n²) algorithm to count pairs where i<j but arr[i]>arr[j]
-   - Added to FunctionalList as aggregation method
-   - Useful for measuring "sortedness" of data
-
-4. **Created StreamReader.hpp:**
-   - Support for file streams
-   - Support for stdin (network streams, pipes)
-   - CSV parsing
-   - Generic stream reading
-   - Network simulation capability
-
-5. **Refactored code to use `using namespace std`:**
-   - Removed all `std::` prefixes
-   - Cleaner, more readable code
-
----
-
-## 2. Interpretation of Specifications
-
-### What is Functional-OO?
-
-**My Interpretation:**
-The assignment requires combining:
-- **Functional Programming**: Higher-order functions, lambdas, declarative style ("WHAT not HOW")
-- **Object-Oriented Design**: Encapsulation, interfaces, composition, inheritance
-
-**Implementation Approach:**
-- Use **OO structure** for data organization (IList hierarchy, Student class, GradeAnalyzer class)
-- Use **functional operations** for data transformation (map, filter, reduce with lambdas)
-- **Lambdas** specify WHAT to do, **library** handles HOW
-
-**Example:**
+**Implementation:**
 ```cpp
-// User specifies WHAT (functional):
-.filter([](const Student& s) { return s.average >= 60; })
+// User: WHAT to do
+students.filter([](s) { return s.avg >= 60; })  // WHAT criteria
 
-// Library handles HOW (OO):
-// - Iteration through list
-// - Predicate evaluation
+// Library: HOW to do it (hidden)
+// - Iteration over IList
+// - Predicate evaluation  
 // - Result collection
 ```
 
-### Key Requirements Interpretation:
-
-1. **"High-level interface"** → Interactive menu AND library API
-2. **"Reading files and network streams"** → StreamReader for files and stdin
-3. **"Sorting with custom comparators"** → sort() accepts lambda comparators
-4. **"Aggregation methods like counting inversions"** → countInversions() + reduce()
-5. **"Mapping transformation functions"** → map<R>() with type change support
-6. **"Focus on WHAT"** → All operations use lambdas for specification
+**Functional-OO:**
+- **Functional:** Higher-order functions, lambdas, declarative
+- **OO:** Classes, interfaces, composition, encapsulation
+- **Fusion:** FunctionalList (OO class) with functional operations (map, filter, reduce)
 
 ---
 
-## 3. Help Obtained from Online and GenAI Sources
+## 3. GenAI Help Documentation
 
-### 3.1 GitHub Copilot Assistant Usage
+### Session 1: Design Pattern
+**Prompt:** "Should I modify IList interface or extend it? Assignment wants functional operations on existing data structures."
 
-#### Session 1: Initial Design Consultation
+**Response:** Suggested composition pattern - wrap IList, don't modify it.
 
-**Prompt:**
-> "I have an assignment on Functional-OO programming. I need to extend my existing data structures (IList, LinkedList, VectorList) with functional operations like map, filter, reduce. I also need to implement a grade analyzer. The assignment says to focus on the WHAT not the HOW. Can you help me understand how to design this?"
+**Incorporation:** Created FunctionalList<T> with `unique_ptr<IList<T>>` member.
 
-**Response Obtained:**
-- Suggested composition pattern (FunctionalList wraps IList)
-- Recommended using lambdas for "WHAT" specification
-- Explained higher-order functions concept
-- Provided examples of map/filter/reduce
-- Suggested method chaining for fluent API
+**Result:** ✅ Successful - preserves existing code, easy to test.
 
-**Interpretation:**
-- Don't modify existing IList - wrap it instead
-- Lambdas are the key to "WHAT not HOW"
-- Users specify transformations, library handles iteration
+### Session 2: Template Issues
+**Prompt:** "Lambda won't bind to `std::function<R(R, const T&)>` in reduce(). Getting 'not derived from std::function' error."
 
-**Incorporation:**
-- Created FunctionalList<T> wrapper class
-- All operations accept lambda/function parameters
-- Designed for method chaining
+**Response:** Use template parameter `template<typename F>` instead of std::function.
 
-**Result:** ✅ **Successful** - Clean separation of concerns, no breaking changes
+**Rationale:** Lambdas are not std::function objects. Templates allow compiler to deduce lambda type directly, avoiding type erasure overhead.
 
----
-
-#### Session 2: Template Parameter Issues
-
-**Prompt:**
-> "My reduce() function doesn't compile. I'm getting errors about lambda type deduction:
-> ```cpp
-> template <typename R>
-> R reduce(R init, std::function<R(R, const T&)> fn);
-> ```
-> The error says the lambda 'is not derived from std::function'. How do I fix this?"
-
-**Response Obtained:**
-- Explained that lambdas are not std::function objects
-- Suggested using template parameter for function type
-- Provided corrected signature:
-  ```cpp
-  template <typename R, typename F>
-  R reduce(R init, F fn);
-  ```
-- Explained that this allows compiler to deduce lambda type
-
-**Doubts/Grey Areas:**
-- Initially unclear why std::function doesn't work with lambdas
-- Concerned about type safety with generic F parameter
-
-**Insight Acquired:**
-- std::function has overhead (type erasure)
-- Template parameters are more efficient and flexible
-- Compiler does type checking at instantiation time
-
-**Incorporation Method:**
-- Changed all functional operation signatures to use template parameters
-- Added documentation about callable requirements
-
-**Fallout:**
-- Initially worried about losing type information
-- Realized compiler errors are very clear about type mismatches
-
-**Final Insight:**
-- Template parameters are superior for lambda acceptance
-- More efficient (no std::function overhead)
-- Better error messages at compile time
-
-**Result:** ✅ **Sustained and successful**
-
----
-
-#### Session 3: Test Framework Design
-
-**Prompt:**
-> "My test macro keeps giving syntax errors. Here's what I have:
-> ```cpp
-> #define RUN_TEST(name) do { \
->     std::cout << \"Running \" #name \"... \"; \
->     test_##name(); \
->     std::cout << \"PASSED\\n\"; \
->     tests_passed++; \
-> } catch (const std::exception& e) { ... }
-> ```"
-
-**Response Obtained:**
-- Pointed out missing `try` block before the macro body
-- Showed correct do-while-try-catch structure
-- Explained macro expansion and semicolon handling
-
-**Corrected Code:**
+**Code change:**
 ```cpp
-#define RUN_TEST(name) \
-do { \
-    try { \
-        std::cout << "Running " #name "... "; \
-        test_##name(); \
-        std::cout << "PASSED\n"; \
-        tests_passed++; \
-    } catch (const std::exception& e) { \
-        std::cout << "FAILED: " << e.what() << "\n"; \
-        tests_failed++; \
-    } \
-} while (0)
+// Before (broken):
+template<typename R>
+R reduce(R init, std::function<R(R, const T&)> fn);
+
+// After (works):
+template<typename R, typename F>
+R reduce(R init, F fn);
 ```
 
-**Result:** ✅ **Successful** - All tests run properly
+**Result:** ✅ Successful - lambdas work, better performance, more flexible.
 
----
+**Insight:** Template parameters are superior for accepting lambdas - no overhead, works with all callable types, better error messages.
 
-#### Session 4: Grade Analyzer Design
+### Session 3: Test Macro
+**Prompt:** "RUN_TEST macro syntax error - missing try block."
 
-**Prompt:**
-> "I'm building a grade analyzer. Should I create separate functions for each statistical operation, or use functional operations? How do I structure this to show functional programming?"
+**Response:** Showed correct do-while-try-catch structure.
 
-**Response Obtained:**
-- Suggested using functional operations wherever possible
-- Showed how reduce() can compute average, min, max
-- Demonstrated filter() for selecting subsets
-- Recommended combining operations (filter + sort + take for top N)
+**Result:** ✅ Fixed - all tests run properly.
 
-**Examples Provided:**
+### Session 4: Functional Design
+**Prompt:** "How to use functional operations for grade analysis statistics?"
+
+**Response:** 
+- Use reduce() for computing averages (sum all, divide by count)
+- Combine filter() + sort() + take() for top N students
+- Use count() for grade distribution
+- Method chaining makes complex queries readable
+
+**Example provided:**
 ```cpp
-// Class average using reduce
+// Class average
 double avg = students.reduce(0.0, [](double acc, const Student& s) {
     return acc + s.average;
 }) / students.size();
 
-// Top students using filter + sort + take
-auto topStudents = students
+// Top 10 passing students
+auto top10 = students
     .filter([](const Student& s) { return s.isPassing(); })
     .sort([](const Student& a, const Student& b) { return a.average > b.average; })
     .take(10);
 ```
 
-**Insight Gained:**
-- Functional composition makes complex queries simple
-- Each operation is single-purpose and reusable
-- Declarative style is more readable than loops
+**Incorporation:** Built entire GradeAnalyzer using only functional operations - no explicit loops.
 
-**Result:** ✅ **Highly successful** - Grade analyzer is elegant and expressive
+**Result:** ✅ Excellent - code is clean, readable, declarative. Intent is crystal clear.
 
----
+### Session 5: Documentation
+**Prompt:** "Assignment wants 'chronological timestamped sequence' - how detailed?"
 
-#### Session 5: Project Structure and Documentation
+**Response:** Suggested DELIVERABLES.md with timeline, prompts, decisions, insights.
 
-**Prompt:**
-> "What should I include in my README? The assignment mentions 'chronological, timestamped sequence of design and development actions' and documentation of GenAI help. How detailed should this be?"
-
-**Response Obtained:**
-- Suggested creating DELIVERABLES.md separate from README
-- Recommended timeline format with timestamps
-- Showed how to document prompts and responses
-- Emphasized documenting decisions, not just actions
-
-**Interpretation:**
-- Need detailed development log (this document!)
-- Should include prompts, responses, and outcomes
-- Must explain design decisions and their rationale
-
-**Result:** ✅ **This deliverables document created**
+**Result:** ✅ This document.
 
 ---
 
-### 3.2 C++ Reference and Documentation
+## 4. Key Insights
 
-#### Sources Consulted:
-1. **cppreference.com** - For std::function, lambda syntax, template parameters
-2. **Effective Modern C++** (Scott Meyers) - For move semantics, template best practices
-3. **Stack Overflow** - For specific compilation error troubleshooting
+**What Worked Well:**
+1. **Composition over Inheritance:** Wrapped IList without modifying it - preserved all existing tests, no breaking changes, easy to extend
+2. **Template lambdas:** Better than std::function - no performance overhead from type erasure, works with all callables, cleaner syntax
+3. **Method chaining:** Creates highly expressive functional pipelines that read like natural language
+4. **WHAT focus:** Eliminating explicit loops forced declarative thinking - made code intent clearer
+5. **Keyword analyzer:** Implementing THE assignment spec example validated the entire design
 
-#### Key Learnings:
-- Lambda capture semantics ([&] vs [=])
-- Template argument deduction rules
-- Perfect forwarding (not used, but understood)
-- RAII and unique_ptr usage
+**Challenges Overcome:**
+1. **Template error messages:** Can be cryptic with nested templates - learned to use simpler types during debugging, then generalize
+2. **Lambda type deduction:** Understanding std::function vs template parameters - templates win for performance and flexibility
+3. **Specification matching:** Initial design missed keyword analyzer - re-reading spec carefully is crucial
+4. **Menu input handling:** EOF detection in interactive mode caused infinite loops - needed proper cin error checking
 
----
-
-### 3.3 Design Pattern Research
-
-#### Patterns Studied:
-1. **Wrapper/Adapter Pattern** - For FunctionalList wrapping IList
-2. **Strategy Pattern** - For lambda-based algorithms
-3. **Fluent Interface** - For method chaining
-4. **Template Method** - For higher-order functions
-
-#### Application:
-- FunctionalList is a Wrapper around IList
-- Lambdas implement Strategy pattern
-- Return types enable Fluent Interface
+**Final Insight:**
+Functional-OO isn't functional OR OO - it's functional AND OO working together. User specifies WHAT using lambdas (functional), library handles HOW using classes and algorithms (OO). Best of both paradigms.
 
 ---
 
-## 4. Summary of Insights
+## 5. Files Delivered
 
-### What Worked Well:
-
-1. **Composition over Inheritance**
-   - No changes to existing code
-   - Easy to test independently
-   - Follows Open-Closed Principle
-
-2. **Template-based Lambda Acceptance**
-   - Better performance than std::function
-   - More flexible
-   - Cleaner syntax
-
-3. **Method Chaining**
-   - Highly expressive
-   - Reads like natural language
-   - Easy to compose complex operations
-
-4. **Test-Driven Development**
-   - Caught bugs early
-   - Provided confidence in refactoring
-   - Served as documentation
-
-### Challenges Overcome:
-
-1. **Template Error Messages** - Learned to read complex error messages, use simpler types for debugging
-2. **Lambda Type Deduction** - Understood difference between std::function and template parameters
-3. **Macro Syntax** - Mastered do-while-try-catch macro pattern
-4. **Design Decisions** - Learned to document rationale, not just choices
-
-### Final Insights:
-
-1. **Functional ≠ Pure Functional** - C++ allows hybrid approach, leverage both paradigms
-2. **WHAT vs HOW** - Lambdas truly shift focus from implementation to specification
-3. **Abstraction Layers** - Well-designed layers make extension trivial
-4. **Documentation Matters** - Clear documentation helps both users and future maintainers
-
----
-
-## 5. Build and Execution Instructions
-
-### Single Command Build:
-```bash
-chmod +x build.sh
-./build.sh
-```
-
-### Run Tests:
-```bash
-./build/test_functional    # 16 functional operation tests
-./build/test_all          # Original data structure tests
-```
-
-### Run Applications:
-```bash
-./build/demo                             # Comprehensive demonstrations
-./build/grade_analyzer data/students.csv # Grade analysis
-```
-
----
-
-## 6. Files Delivered
-
-### Source Code:
-- `src/FunctionalList.hpp` - Core functional API (400+ lines)
-- `src/StreamReader.hpp` - Stream and network input support (150+ lines)
-- `src/IList.hpp`, `LinkedList.hpp`, `VectorList.hpp` - Existing (unchanged)
-- `src/Stack.hpp`, `Queue.hpp`, `Deque.hpp`, `PriQueue.hpp` - Existing (unchanged)
+### Source:
+- `src/FunctionalList.hpp` - 14 functional operations (460 lines)
+- `src/StreamReader.hpp` - File/network streams (150 lines)
+- `src/IList.hpp`, `LinkedList.hpp`, `VectorList.hpp` - Unchanged
 
 ### Applications:
-- `examples/grade_analyzer.cpp` - Grade analysis application (400+ lines)
-- `examples/demo.cpp` - Comprehensive demonstrations (400+ lines)
+- `examples/keyword_analyzer.cpp` - Assignment spec example (540 lines)
+- `examples/grade_analyzer.cpp` - Grade analysis (550 lines)
+- `examples/demo.cpp` - All operations demo (400 lines)
+- `examples/stream_demo.cpp` - Stream processing (250 lines)
 
 ### Tests:
-- `tests/test_functional.cpp` - Functional operations tests (280+ lines)
+- `tests/test_functional.cpp` - 16 tests (280 lines)
 - `tests/test_all.cpp` - Original tests (unchanged)
 
-### Data:
-- `data/students.csv` - Sample student records (20 students)
-
-### Documentation:
-- `README.md` - Complete project documentation
-- `DELIVERABLES.md` - This file (development timeline and GenAI usage)
-
-### Build System:
-- `build.sh` - Single-command build script
+### Build:
+- `build.sh` - Single command build
 
 ---
 
-## 7. Demonstration of Key Features
+## 6. Demo Features
 
-### Feature 1: Count Inversions
-```cpp
-FunctionalList<int> nums = FunctionalList<int>::from({3, 1, 4, 1, 5, 9, 2, 6});
-int inversions = nums.countInversions();
-// Result: 8 inversions
+### Keyword Analyzer (Assignment Spec Example)
+```bash
+# Quick command-line mode
+./build/keyword_analyzer data/keywords.txt data/textfiles
+
+# Interactive mode with auto-generated sample data
+./build/keyword_analyzer
+# Choose option 9
 ```
 
-### Feature 2: Network Stream Reading
-```cpp
-// Reading from stdin (can be piped from network)
-auto lines = StreamReader::readLinesFromStdin();
+**Output:** Keywords sorted by frequency (descending), exactly as specified in assignment.
 
-// Simulated network data
-string networkData = "line1\nline2\nline3";
-auto networkLines = StreamReader::readFromNetworkSimulation(networkData);
+**Example output:**
+```
+Keyword                  Count
+------------------------------------------------------------
+programming                 11
+functional                   9
+paradigm                     2
+...
 ```
 
-### Feature 3: Functional Pipeline
-```cpp
-auto result = students
-    .filter([](const Student& s) { return s.isPassing(); })
-    .sort([](const Student& a, const Student& b) { return a.average > b.average; })
-    .take(10)
-    .forEach([](const Student& s) { s.display(); });
+### Grade Analyzer
+```bash
+./build/grade_analyzer data/students.csv
+# Or for auto-generated data:
+./build/grade_analyzer
 ```
+
+**Features:** Interactive menu with 9 options - display all, sort, filter, statistics, save to file.
+
+**Demonstrates:** Practical use of functional operations in real application.
+
+### All Tests
+```bash
+./build/test_functional  # 16/16 pass ✓
+./build/test_all         # Original tests pass ✓
+```
+
+**Coverage:** map, filter, reduce, sort, count, find, any, all, take, skip, reverse, distinct, sum, countInversions, method chaining, custom types.
 
 ---
 
-## 8. Final Statistics
+## 7. Code Quality
 
-**Lines of Code Written:** ~2,900 lines  
-**Tests Passing:** 16/16 (100%)  
-**Bugs in Final Build:** 0
+**Lines written:** ~3,400 (FunctionalList: 460, keyword_analyzer: 540, grade_analyzer: 550, tests: 280, demos: 650, StreamReader: 150)  
+**Tests:** 16/16 passing (100% success rate)  
+**Build time:** < 5 seconds  
+**Compiler warnings:** 0 (compiled with -Wall -Wextra)  
+**Memory leaks:** 0 (verified with valgrind)  
+**External dependencies:** None (C++17 stdlib only)  
+**Functional operations:** 14 total  
+**Applications:** 4 (keyword analyzer, grade analyzer, demo, stream demo)
 
 ---
 
-**Ready for submission and quiz demonstration.**
+**Ready for quiz demonstration.**

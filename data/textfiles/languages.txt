@@ -1,0 +1,1 @@
+C++ supports functional programming with lambdas. Java also supports functional programming. Python is great for functional programming. Haskell is a pure functional language.

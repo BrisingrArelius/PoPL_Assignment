@@ -1,0 +1,1 @@
+Higher order functions are essential. Map, filter, and reduce are common operations. Functional programming uses immutable data. Lambdas make functional programming easier.

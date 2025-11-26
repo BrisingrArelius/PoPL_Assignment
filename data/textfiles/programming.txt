@@ -1,0 +1,1 @@
+Functional programming is a programming paradigm. Object oriented programming is another paradigm. Functional programming focuses on what to compute. Procedural programming focuses on how to compute. Lambda functions are key to functional programming.

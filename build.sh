@@ -61,12 +61,23 @@ fi
 
 # Build Stream Demo
 echo ""
-echo "[5/5] Building stream processing demo..."
+echo "[5/6] Building stream processing demo..."
 $CXX $CXXFLAGS examples/stream_demo.cpp -o build/stream_demo
 if [ $? -eq 0 ]; then
     echo "✓ Stream demo compiled successfully"
 else
     echo "✗ Failed to compile stream demo"
+    exit 1
+fi
+
+# Build Keyword Analyzer (ASSIGNMENT SPECIFICATION EXAMPLE)
+echo ""
+echo "[6/6] Building keyword frequency analyzer (ASSIGNMENT SPEC USE CASE)..."
+$CXX $CXXFLAGS examples/keyword_analyzer.cpp -o build/keyword_analyzer
+if [ $? -eq 0 ]; then
+    echo "✓ Keyword Analyzer compiled successfully"
+else
+    echo "✗ Failed to compile keyword analyzer"
     exit 1
 fi
 
@@ -81,6 +92,7 @@ echo "  - build/test_all          (Original data structure tests)"
 echo "  - build/grade_analyzer    (Grade Analyzer application)"
 echo "  - build/demo              (Comprehensive demonstrations)"
 echo "  - build/stream_demo       (Stream & network processing)"
+echo "  - build/keyword_analyzer  (Keyword frequency - ASSIGNMENT SPEC)"
 echo ""
 echo "To run:"
 echo "  ./build/test_functional"
@@ -88,4 +100,6 @@ echo "  ./build/test_all"
 echo "  ./build/grade_analyzer data/students.csv"
 echo "  ./build/demo"
 echo "  ./build/stream_demo"
+echo "  ./build/keyword_analyzer data/keywords.txt data/textfiles"
+echo "  # Or run keyword_analyzer interactively: ./build/keyword_analyzer"
 echo ""
